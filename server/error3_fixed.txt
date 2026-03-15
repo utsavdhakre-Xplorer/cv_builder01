@@ -1,0 +1,50 @@
+﻿node : Warning: Cannot 
+access the `require` 
+function: "TypeError: p
+rocess.getBuiltinModule
+ is not a function".
+At line:1 char:1
++ node index.js > 
+error3.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~
+    + CategoryInfo     
+         : 
+NotSpecified: (War    
+ning: Cannot...ot a fu 
+   nction".:String) 
+[], R    emoteException
+    + 
+FullyQualifiedErrorI   
+ d : NativeCommandError
+ 
+Warning: Cannot 
+polyfill `ImageData`, 
+rendering may be 
+broken.
+(node:15764) [MONGODB 
+DRIVER] Warning: 
+useNewUrlParser is a 
+deprecated option: 
+useNewUrlParser has no 
+effect since Node.js 
+Driver version 4.0.0 
+and will be removed in 
+the next major version
+(Use `node 
+--trace-warnings ...` 
+to show where the 
+warning was created)
+(node:15764) [MONGODB 
+DRIVER] Warning: 
+useUnifiedTopology is 
+a deprecated option: 
+useUnifiedTopology has 
+no effect since 
+Node.js Driver version 
+4.0.0 and will be 
+removed in the next 
+major version
+MongoDB connected
+Server running on port 5000
+
