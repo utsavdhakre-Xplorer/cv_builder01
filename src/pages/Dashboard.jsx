@@ -23,6 +23,7 @@ const Dashboard = ({setGlobalLoading}) => {
     const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState(''); // Added this line
     const [showFeedback, setShowFeedback] = useState(false);
+    const [sortBy, setSortBy] = useState('recent');
 
     const [stats, setStats] = useState({
         total: 0,
@@ -138,6 +139,55 @@ const Dashboard = ({setGlobalLoading}) => {
         }
     };
 
+    const handleDuplicate = async (id) => {
+        try {
+            setMessage('Duplicating...');
+            const res = await API.post(`/api/cv/${id}/duplicate`);
+            setCvs([res.data, ...cvs]);
+            setMessage('CV duplicated successfully!');
+            setTimeout(() => setMessage(''), 3000);
+        } catch (err) {
+            console.error('Duplicate failed', err);
+            setMessage('Failed to duplicate CV.');
+            setTimeout(() => setMessage(''), 3000);
+        }
+    };
+
+    const handleTogglePublic = async (id) => {
+        try {
+            const res = await API.post(`/api/cv/${id}/toggle-public`);
+            setCvs(cvs.map(c => c._id === id ? { ...c, isPublic: res.data.isPublic, publicId: res.data.publicId } : c));
+            if (res.data.isPublic) {
+                const url = `${window.location.origin}/cv/share/${res.data.publicId}`;
+                await navigator.clipboard.writeText(url);
+                setMessage('Public link copied to clipboard!');
+            } else {
+                setMessage('CV is now private.');
+            }
+            setTimeout(() => setMessage(''), 3000);
+        } catch (err) {
+            console.error('Toggle public failed', err);
+            setMessage('Failed to update privacy.');
+            setTimeout(() => setMessage(''), 3000);
+        }
+    };
+
+    const handleCopyPublicLink = async (publicId) => {
+        const url = `${window.location.origin}/cv/share/${publicId}`;
+        await navigator.clipboard.writeText(url);
+        setMessage('Public link copied to clipboard!');
+        setTimeout(() => setMessage(''), 3000);
+    };
+
+    const getSortedCvs = () => {
+        const copy = [...cvs];
+        if (sortBy === 'name') return copy.sort((a,b) => (a.title||'').localeCompare(b.title||''));
+        if (sortBy === 'lastEdited') return copy.sort((a,b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+        return copy.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+    };
+
+    const sortedCvs = getSortedCvs();
+
     return (
         <div className='dashboard'>
             <DashboardNavbar
@@ -196,10 +246,10 @@ const Dashboard = ({setGlobalLoading}) => {
                         <h2>Your Resumes</h2>
                         <div className='header-actions'>
                             <div className='sort-filter'>
-                                <select className='sort-select'>
-                                    <option>Sort by: Recent</option>
-                                    <option>Sort by: Name</option>
-                                    <option>Sort by: Last Edited</option>
+                                <select className='sort-select' value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                                    <option value="recent">Sort by: Recent</option>
+                                    <option value="name">Sort by: Name</option>
+                                    <option value="lastEdited">Sort by: Last Edited</option>
                                 </select>
                             </div>
                         </div>
@@ -226,7 +276,7 @@ const Dashboard = ({setGlobalLoading}) => {
                         <>
                             {/* CV Grid */}
                             <div className='cv-grid'>
-                                {cvs.map(cv => (
+                                {sortedCvs.map(cv => (
                                     <div key={cv._id} className="cv-card">
                                         <div className="cv-card-header">
                                             <div className="cv-status">
@@ -241,6 +291,15 @@ const Dashboard = ({setGlobalLoading}) => {
                                                     </button>
                                                     <button onClick={() => handlePreview(cv._id)}>
                                                         <FiEye /> Preview
+                                                    </button>
+                                                    <button onClick={() => handleDuplicate(cv._id)}>
+                                                        <FiFileText /> Duplicate
+                                                    </button>
+                                                    <button onClick={() => navigate(`/cover-letter?id=${cv._id}`)}>
+                                                        <FiFileText /> Cover Letter
+                                                    </button>
+                                                    <button onClick={() => handleTogglePublic(cv._id)}>
+                                                        <FiEye /> {cv.isPublic ? "Make Private" : "Share Publicly"}
                                                     </button>
                                                     <button onClick={() => handleDownload(cv._id)}>
                                                         <FiDownload /> Download
@@ -277,11 +336,13 @@ const Dashboard = ({setGlobalLoading}) => {
                                                     <FiCalendar size={14} />
                                                     {formatDate(cv.updatedAt || cv.createdAt)}
                                                 </span>
-                                                <span className="meta-item">
-                                                    <FiEdit2 size={14} />
-                                                    {cv.version || 'v1.0'}
-                                                </span>
                                             </div>
+                                            {cv.isPublic && (
+                                                <div className="cv-public-badge" style={{ marginTop: 8, fontSize: 11, display: "flex", gap: 6, alignItems: "center", color: "#166534", background: "#f0fdf4", padding: "4px 8px", borderRadius: 4, width: "fit-content" }}>
+                                                    <span style={{width: 6, height: 6, background: "#166534", borderRadius: "50%"}} /> Publicly Shared
+                                                    <button onClick={() => handleCopyPublicLink(cv.publicId)} style={{ background: "none", border: "none", color: "#2563eb", cursor: "pointer", fontSize: 11, textDecoration: "underline", padding: 0 }}>Copy Link</button>
+                                                </div>
+                                            )}
                                         </div>
 
                                         <div className="cv-card-footer">

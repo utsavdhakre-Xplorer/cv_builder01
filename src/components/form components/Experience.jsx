@@ -1,4 +1,5 @@
 import React from "react";
+import BulletSuggester from "../AI components/BulletSuggester.jsx";
 
 function Experience({ data = [], setData, visible, setVisible }) {
 
@@ -91,6 +92,21 @@ function Experience({ data = [], setData, visible, setVisible }) {
                 placeholder="Achievements Title (e.g. Awards)"
                 value={exp.achievements.title || ""}
                 onChange={(e) => updateExperience(index, "achievements", { title: e.target.value }, true)}
+              />
+
+              {/* ✨ AI Bullet Suggester */}
+              <BulletSuggester
+                position={exp.position}
+                company={exp.company}
+                existingPoints={exp.achievements?.points || []}
+                onAddBullet={(bullet) => {
+                  const currentPoints = exp.achievements?.points || [];
+                  const lastIsEmpty = currentPoints[currentPoints.length - 1]?.trim() === "";
+                  const updatedPoints = lastIsEmpty
+                    ? [...currentPoints.slice(0, -1), bullet, ""]
+                    : [...currentPoints, bullet, ""];
+                  updateExperience(index, "achievements", { points: updatedPoints }, true);
+                }}
               />
               {exp.achievements?.points.map((point, pointIndex) => {
                 const isLast = pointIndex === exp.achievements.points.length - 1;

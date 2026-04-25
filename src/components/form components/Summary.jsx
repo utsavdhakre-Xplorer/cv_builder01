@@ -1,4 +1,5 @@
 import React from "react";
+import InlineToneAdjuster from "../AI components/InlineToneAdjuster.jsx";
 
 
 const Summary = ({ data = {}, setData, visible, setVisible }) => {
@@ -25,6 +26,11 @@ const Summary = ({ data = {}, setData, visible, setVisible }) => {
             </div>
             {visible && (
                 <>
+                    {/* ✨ Inline Tone Adjuster */}
+                    <InlineToneAdjuster
+                        currentText={data.summary}
+                        onApply={(rewritten) => setData({ ...data, summary: rewritten })}
+                    />
                    
                     <textarea type="text"
                         placeholder="Summary"

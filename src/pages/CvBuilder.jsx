@@ -21,6 +21,7 @@ import EditStyleTwo from "../components/style components/EditStyleTwo";
 import EditStyleThree from "../components/style components/EditStyleThree";
 import SaveCVModal from "../components/navbar components/SaveCVModal";
 import Feedback from "../components/feedback/Feedback.jsx";
+import AiAssistantHub from "../components/AI components/AiAssistantHub.jsx";
 // Images
 import layoutOne from "../images/layout1.png";
 import layoutTwo from "../images/layout2.png";
@@ -633,6 +634,9 @@ const CvBuilder = ({ setGlobalLoading }) => {
       )}
 
       <Feedback open={showFeedback} onClose={() => setShowFeedback(false)} />
+
+      {/* ✨ AI Assistant Hub - floating drawer */}
+      <AiAssistantHub formData={formData} />
 
     </>
   );

@@ -10,6 +10,7 @@ import cvRoutes from './routes/Cv.js'
 import parseResumeRoute from "./routes/parseResumeRoute.js"
 import metricsRoute from "./routes/metricsRoute.js"
 import feedbackRoute from "./routes/feedbackRoute.js";
+import aiAssistantRoute from "./routes/aiAssistantRoute.js";
 
 
  
@@ -33,6 +34,7 @@ app.use('/api/cv', cvRoutes);
 app.use("/api/ai", parseResumeRoute);
 app.use("/api/metrics",metricsRoute);
 app.use("/api/feedback", feedbackRoute);
+app.use("/api/ai-assistant", aiAssistantRoute);
 
 
 app.get('/', (req, res) => {

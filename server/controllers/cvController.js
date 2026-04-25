@@ -1,4 +1,5 @@
 import Cv from "../models/Cv.js";
+import { v4 as uuidv4 } from "uuid";
 
 
 // POST /api/cv/create -- Creates and stores a new CV linked to the logged-in user.
@@ -30,13 +31,14 @@ export const createCv = async (req, res) => {
 
 export const getAllCvs = async (req, res) => {
     try {
-        const cvs = await Cv.find({ user: req.user._id }).select("title thumbnail");
+        const cvs = await Cv.find({ user: req.user._id })
+            .select("title thumbnail createdAt updatedAt layout publicId isPublic")
+            .sort({ updatedAt: -1 });
         res.status(200).json(cvs);
-        console.log("req.user:", req.user);
     }
     catch (err) {
         res.status(500).json({
-            message : 'Failed to create cv', 
+            message : 'Failed to fetch CVs', 
             error: err.message
          });
     }
@@ -123,3 +125,60 @@ export const deleteCv = async (req, res) => {
     }
 
 }
+
+// POST /api/cv/:id/duplicate  — duplicate an existing CV
+export const duplicateCv = async (req, res) => {
+    try {
+        const original = await Cv.findById(req.params.id);
+        if (!original) return res.status(404).json({ message: 'CV not found' });
+        if (original.user.toString() !== req.user._id.toString())
+            return res.status(403).json({ message: 'Unauthorized' });
+
+        const copy = await Cv.create({
+            user: req.user._id,
+            title: `${original.title || 'Untitled'} (Copy)`,
+            data: original.data,
+            layout: original.layout,
+            customStyles: original.customStyles,
+            visibleSections: original.visibleSections,
+            thumbnail: original.thumbnail,
+        });
+        res.status(201).json(copy);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+// POST /api/cv/:id/toggle-public  — enable/disable public sharing
+export const togglePublic = async (req, res) => {
+    try {
+        const cv = await Cv.findById(req.params.id);
+        if (!cv) return res.status(404).json({ message: 'CV not found' });
+        if (cv.user.toString() !== req.user._id.toString())
+            return res.status(403).json({ message: 'Unauthorized' });
+
+        if (!cv.publicId) cv.publicId = uuidv4();
+        cv.isPublic = !cv.isPublic;
+        await cv.save();
+        res.json({ isPublic: cv.isPublic, publicId: cv.publicId });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+// GET /api/cv/public/:publicId  — get a publicly shared CV (no auth)
+export const getPublicCv = async (req, res) => {
+    try {
+        const cv = await Cv.findOne({ publicId: req.params.publicId, isPublic: true });
+        if (!cv) return res.status(404).json({ message: 'CV not found or not public' });
+        res.json({
+            formData: cv.data,
+            customStyles: cv.customStyles || {},
+            visibleSections: cv.visibleSections || {},
+            layout: cv.layout || 'layout1',
+            title: cv.title || '',
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};

@@ -11,7 +11,7 @@ const cvSchema = new mongoose.Schema({
         required: true,
     },
 
-    title: { type: String, default: "" },           // name of the layout
+    title: { type: String, default: "" },
     layout: String,
     customStyles: Object,
     visibleSections: {
@@ -25,6 +25,8 @@ const cvSchema = new mongoose.Schema({
         custom: { type: Boolean, default: true },
     },
     thumbnail: String,
+    publicId:  { type: String, default: null },
+    isPublic:  { type: Boolean, default: false },
 
     createdAt: {
         type: Date,
@@ -36,4 +38,3 @@ const cvSchema = new mongoose.Schema({
 
 const Cv = mongoose.model('Cv', cvSchema);
 export default Cv;
-
